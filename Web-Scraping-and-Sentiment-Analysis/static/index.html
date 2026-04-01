@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SentiScope — Web Scraping & Sentiment Analysis Dashboard. Analyze URLs for sentiment, readability, and text metrics.">
+    <title>SentiScope — Sentiment Analysis Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- ===== Header ===== -->
+    <header class="header">
+        <div class="header__logo">
+            <div class="header__icon">🔬</div>
+            <h1 class="header__title">SentiScope</h1>
+        </div>
+        <p class="header__subtitle">Scrape any URL and instantly analyze sentiment, readability, and linguistic patterns — powered by AI.</p>
+    </header>
+
+    <!-- ===== Input Section ===== -->
+    <section class="input-section card" id="inputSection">
+        <div class="input-section__tabs">
+            <button class="tab-btn active" data-tab="urls" id="tabUrls">Paste URLs</button>
+            <button class="tab-btn" data-tab="upload" id="tabUpload">Upload Excel</button>
+            <button class="tab-btn" data-tab="default" id="tabDefault">Use Input.xlsx</button>
+            <button class="tab-btn" data-tab="text" id="tabText">Type Text</button>
+        </div>
+
+        <!-- Tab: Paste URLs -->
+        <div class="tab-content active" id="tabContentUrls">
+            <textarea class="url-textarea" id="urlTextarea"
+                placeholder="Paste URLs here, one per line…&#10;&#10;https://example.com/article-1&#10;https://example.com/article-2"></textarea>
+        </div>
+
+        <!-- Tab: Upload Excel -->
+        <div class="tab-content" id="tabContentUpload">
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-zone__icon">📄</div>
+                <p class="drop-zone__text">Drag & drop an <strong>.xlsx file</strong> here, or click to browse</p>
+                <p class="drop-zone__file-info" id="fileInfo"></p>
+                <input type="file" accept=".xlsx,.xls" id="fileInput">
+            </div>
+        </div>
+
+        <!-- Tab: Default Input.xlsx -->
+        <div class="tab-content" id="tabContentDefault">
+            <div class="drop-zone" style="cursor: default; border-style: solid; border-color: rgba(0, 210, 255, 0.2); background: rgba(0, 210, 255, 0.03);">
+                <div class="drop-zone__icon">📊</div>
+                <p class="drop-zone__text">Analyze the bundled <strong>Input.xlsx</strong> file that comes with the project.</p>
+            </div>
+        </div>
+
+        <!-- Tab: Type Text -->
+        <div class="tab-content" id="tabContentText">
+            <textarea class="url-textarea" id="textTextarea"
+                placeholder="Type or paste any text here to instantly analyze its sentiment and readability..."></textarea>
+        </div>
+
+        <div class="analyze-row">
+            <span class="url-count" id="urlCount"></span>
+            <button class="btn-primary" id="analyzeBtn">
+                <span class="spinner"></span>
+                <span class="btn-text">🚀 Analyze</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===== Progress Section ===== -->
+    <section class="progress-section card" id="progressSection">
+        <div class="progress-header">
+            <span class="progress-header__label">Analyzing URLs</span>
+            <span class="progress-header__count" id="progressCount">0 / 0</span>
+        </div>
+        <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+        <div class="progress-log" id="progressLog"></div>
+    </section>
+
+    <!-- ===== Results Dashboard ===== -->
+    <section class="results-section" id="resultsSection">
+        <div class="section-title">
+            <div class="section-title__icon" style="background: var(--gradient-primary);">📊</div>
+            Analysis Dashboard
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card stat-card--teal">
+                <div class="stat-card__label">URLs Analyzed</div>
+                <div class="stat-card__value" id="statTotal">0</div>
+                <div class="stat-card__detail" id="statTotalDetail">—</div>
+            </div>
+            <div class="stat-card stat-card--primary">
+                <div class="stat-card__label">Avg Polarity</div>
+                <div class="stat-card__value" id="statPolarity">0</div>
+                <div class="stat-card__detail" id="statPolarityDetail">—</div>
+            </div>
+            <div class="stat-card stat-card--purple">
+                <div class="stat-card__label">Avg Subjectivity</div>
+                <div class="stat-card__value" id="statSubjectivity">0</div>
+                <div class="stat-card__detail" id="statSubjectivityDetail">—</div>
+            </div>
+            <div class="stat-card stat-card--warm">
+                <div class="stat-card__label">Avg FOG Index</div>
+                <div class="stat-card__value" id="statFog">0</div>
+                <div class="stat-card__detail" id="statFogDetail">—</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card card">
+                <div class="chart-card__title">Sentiment Breakdown</div>
+                <canvas id="sentimentChart"></canvas>
+            </div>
+            <div class="chart-card card">
+                <div class="chart-card__title">Polarity Distribution</div>
+                <canvas id="polarityChart"></canvas>
+            </div>
+            <div class="chart-card card">
+                <div class="chart-card__title">Readability Overview</div>
+                <canvas id="readabilityChart"></canvas>
+            </div>
+            <div class="chart-card card">
+                <div class="chart-card__title">Word Count Distribution</div>
+                <canvas id="wordCountChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="card" style="margin-top: 0.5rem;">
+            <div class="table-controls">
+                <input type="text" class="search-input" id="tableSearch" placeholder="Search results…">
+                <button class="btn-download" id="downloadBtn">⬇ Download Excel</button>
+            </div>
+            <div class="results-table-wrap">
+                <table class="results-table" id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th data-key="title">Title <span class="sort-icon">↕</span></th>
+                            <th data-key="polarity_score">Polarity <span class="sort-icon">↕</span></th>
+                            <th data-key="subjectivity_score">Subjectivity <span class="sort-icon">↕</span></th>
+                            <th data-key="positive_score">Positive <span class="sort-icon">↕</span></th>
+                            <th data-key="negative_score">Negative <span class="sort-icon">↕</span></th>
+                            <th data-key="fog_index">FOG <span class="sort-icon">↕</span></th>
+                            <th data-key="word_count">Words <span class="sort-icon">↕</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- ===== Detail Modal ===== -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal__header">
+            <div>
+                <div class="modal__title" id="modalTitle">—</div>
+                <div class="modal__url" id="modalUrl">—</div>
+            </div>
+            <button class="modal__close" id="modalClose">✕</button>
+        </div>
+        <div class="modal__metrics" id="modalMetrics"></div>
+        <div class="modal__ai-summary" id="modalAiSection" style="display:none; margin-bottom: 1.25rem;">
+            <div class="modal__preview-label">🤖 AI Summary</div>
+            <div class="modal__preview" id="modalAiSummary" style="border-left: 3px solid var(--accent-1); margin-bottom: 0;">—</div>
+        </div>
+        <div class="modal__preview-label">Text Preview</div>
+        <div class="modal__preview" id="modalPreview">—</div>
+    </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

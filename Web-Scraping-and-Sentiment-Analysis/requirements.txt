@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+requests
+beautifulsoup4
+pandas
+nltk
+openpyxl
+python-multipart
+sse-starlette
+aiohttp
+python-dotenv
+google-genai
